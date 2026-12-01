@@ -28,8 +28,12 @@ public class DashboardServer {
     public static void main(String[] args) {
 
         try {
+            int port = Integer.parseInt(
+                    System.getenv().getOrDefault("PORT", "8080")
+            );
+
             HttpServer server = HttpServer.create(
-                    new InetSocketAddress(8080), 0
+                    new InetSocketAddress(port), 0
             );
 
             ExecutorService requestExecutor =
