@@ -1,4 +1,5 @@
 
+const API_BASE_URL = "https://ev-charging-system-spl4.onrender.com";
 
 // Display current date in Malaysia time
 document.getElementById("current-date").textContent =
@@ -25,7 +26,7 @@ async function loadDashboardData() {
     try {
 
         const response = await fetch(
-            "http://localhost:8080/api/dashboard"
+            `${API_BASE_URL}/api/dashboard`
         );
 
         if (!response.ok) {
@@ -369,7 +370,7 @@ document.getElementById("request-form").addEventListener(
         try {
 
             const response = await fetch(
-                "http://localhost:8080/api/requests",
+                `${API_BASE_URL}/api/requests`,
                 {
                     method: "POST",
 
