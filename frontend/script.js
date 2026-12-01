@@ -35,6 +35,8 @@ async function loadDashboardData() {
 
         const data = await response.json();
 
+
+        // Update dashboard statistics
         document.getElementById("total-vehicles").textContent =
             data.totalVehicles;
 
@@ -51,9 +53,25 @@ async function loadDashboardData() {
         displayWaitingQueue(data.waitingQueue || []);
         displayActivities(data.activities || []);
 
+        // Hide loading screen after dashboard data is loaded
+        const loadingScreen = document.getElementById("loading-screen");
+
+        if (loadingScreen) {
+            loadingScreen.classList.add("hidden");
+        }
+
     } catch (error) {
 
         console.error("Dashboard error:", error);
+
+        const loadingTitle = document.getElementById("loading-title");
+        const loadingMessage = document.getElementById("loading-message");
+
+        if (loadingTitle && loadingMessage) {
+            loadingTitle.textContent = "Connecting to Server...";
+            loadingMessage.textContent =
+                "The server is taking longer than expected. Please wait while we try again.";
+        }
 
     } finally {
 
