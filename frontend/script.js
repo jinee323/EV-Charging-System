@@ -457,3 +457,64 @@ setInterval(loadDashboardData, 3000);
 if (window.lucide) {
     lucide.createIcons();
 }
+
+
+// SIDEBAR NAVIGATION
+
+const menuLinks = document.querySelectorAll(".menu-link");
+
+const navigationSections = [
+    document.getElementById("dashboard"),
+    document.getElementById("charging-ports"),
+    document.getElementById("waiting-queue"),
+    document.getElementById("activities")
+];
+
+// Highlight the selected sidebar menu
+function updateActiveMenu() {
+
+    const scrollPosition = window.scrollY + 180;
+
+    let currentSection = "dashboard";
+
+    navigationSections.forEach(section => {
+
+        if (section && section.offsetTop <= scrollPosition) {
+            currentSection = section.id;
+        }
+
+    });
+
+    menuLinks.forEach(link => {
+
+        link.classList.remove("active");
+
+        if (link.getAttribute("href") === `#${currentSection}`) {
+            link.classList.add("active");
+        }
+
+    });
+
+}
+
+// Update menu when user scrolls
+window.addEventListener("scroll", updateActiveMenu);
+
+// Update menu when user clicks a navigation link
+menuLinks.forEach(link => {
+
+    link.addEventListener("click", function() {
+
+        menuLinks.forEach(item => {
+            item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+    });
+
+});
+
+// Set the correct active menu when page loads
+updateActiveMenu();
+
