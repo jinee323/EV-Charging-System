@@ -1,5 +1,6 @@
 
 const API_BASE_URL = "https://ev-charging-system-spl4.onrender.com";
+//const API_BASE_URL = "http://localhost:8080";
 
 // Display current date in Malaysia time
 document.getElementById("current-date").textContent =
@@ -13,6 +14,10 @@ document.getElementById("current-date").textContent =
 
 
 let isDashboardLoading = false;
+// All Ports modal data
+let currentPorts = [];
+let currentPortFilter = "All";
+let expandedPortHistories = new Set();
 
 // Load dashboard data from Java backend
 async function loadDashboardData() {
@@ -34,6 +39,16 @@ async function loadDashboardData() {
         }
 
         const data = await response.json();
+
+        // Store the latest charging port information
+        currentPorts = data.ports || [];
+
+        // Refresh the All Ports modal if it is currently open
+        const allPortsModal = document.getElementById("all-ports-modal");
+
+        if (allPortsModal && allPortsModal.classList.contains("active")) {
+            displayAllPorts();
+        }
 
 
         // Update dashboard statistics
@@ -157,6 +172,272 @@ function displayChargingPorts(ports) {
 
 }
 
+// Escape HTML to prevent unsafe content
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+// Format date and time for port history
+function formatHistoryDate(value) {
+
+    if (!value) {
+        return "—";
+    }
+
+    const date = new Date(
+        value.replace(" ", "T") + "+08:00"
+    );
+
+    if (isNaN(date.getTime())) {
+        return "—";
+    }
+
+    return date.toLocaleString("en-MY", {
+        timeZone: "Asia/Kuala_Lumpur",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+
+// Display all charging ports in the modal
+function displayAllPorts() {
+
+    const grid = document.getElementById("all-ports-grid");
+
+    if (!grid) return;
+
+    // Update port summary
+    const availableCount = currentPorts.filter(
+        port => port.portStatus === "Available"
+    ).length;
+
+    const chargingCount = currentPorts.filter(
+        port => port.portStatus === "Charging"
+    ).length;
+
+    const unavailableCount = currentPorts.filter(
+        port => port.portStatus !== "Available" &&
+            port.portStatus !== "Charging"
+    ).length;
+
+    document.getElementById("modal-available-count").textContent =
+        availableCount;
+
+    document.getElementById("modal-charging-count").textContent =
+        chargingCount;
+
+    document.getElementById("modal-unavailable-count").textContent =
+        unavailableCount;
+
+
+    // Apply selected filter
+    const filteredPorts = currentPortFilter === "All"
+        ? currentPorts
+        : currentPorts.filter(port =>
+            port.portStatus === currentPortFilter
+        );
+
+    grid.innerHTML = "";
+
+
+    if (filteredPorts.length === 0) {
+
+        grid.innerHTML = `
+            <p class="history-empty">
+                No ports found for this filter.
+            </p>
+        `;
+
+        return;
+    }
+
+
+    filteredPorts.forEach(port => {
+
+        const portId = port.portId;
+        const status = port.portStatus || "Unavailable";
+        const isCharging = status === "Charging";
+
+        const progress = Math.min(
+            100,
+            Math.max(0, Number(port.chargingProgress) || 0)
+        );
+
+        const history = port.history || [];
+
+        const historyIsOpen =
+            expandedPortHistories.has(portId);
+
+
+        const historyHTML = history.length > 0
+            ? history.map(item => `
+
+                <div class="history-item">
+
+                    <div class="history-item-top">
+
+                        <strong>
+                            ${escapeHTML(item.vehicleId)}
+                        </strong>
+
+                        <span class="status ${
+                item.sessionStatus === "Completed"
+                    ? "available"
+                    : item.sessionStatus === "Charging"
+                        ? "charging"
+                        : "unavailable"
+            }">
+                            ${escapeHTML(item.sessionStatus)}
+                        </span>
+
+                    </div>
+
+                    <p>
+                        Started: ${formatHistoryDate(item.startTime)}
+                    </p>
+
+                    <p>
+                        Ended: ${formatHistoryDate(item.endTime)}
+                    </p>
+
+                </div>
+
+            `).join("")
+            : `
+                <div class="history-empty">
+                    No previous charging sessions.
+                </div>
+            `;
+
+
+        const card = document.createElement("div");
+
+        card.className = "all-port-card";
+
+        card.innerHTML = `
+
+            <div class="all-port-heading">
+
+                <h3>
+                    PORT ${String(portId).padStart(2, "0")}
+                </h3>
+
+                <span class="status ${
+            isCharging
+                ? "charging"
+                : status === "Available"
+                    ? "available"
+                    : "unavailable"
+        }">
+                    ${escapeHTML(status)}
+                </span>
+
+            </div>
+
+
+            <div class="all-port-info">
+
+                <div>
+                    <span>Charging Type</span>
+                    <strong>
+                        ${escapeHTML(port.chargingType || "Standard")}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Assigned Vehicle</span>
+                    <strong>
+                        ${escapeHTML(port.vehicleId || "—")}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Total Assignments</span>
+                    <strong>
+                        ${Number(port.totalAssignments) || 0}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Unique Vehicles</span>
+                    <strong>
+                        ${Number(port.uniqueVehicles) || 0}
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <div class="all-port-progress">
+
+                <div class="progress-info">
+
+                    <span>Charging Progress</span>
+
+                    <strong>
+                        ${isCharging ? progress + "%" : "—"}
+                    </strong>
+
+                </div>
+
+                <div class="progress-bar">
+
+                    <div class="progress-fill"
+                        style="width: ${isCharging ? progress : 0}%">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="all-port-actions">
+
+                <button
+                    class="history-button"
+                    data-port-id="${portId}">
+
+                    <i data-lucide="history"></i>
+
+                    ${historyIsOpen ? "Hide History" : "View History"}
+
+                </button>
+
+            </div>
+
+
+            <div class="port-history ${
+            historyIsOpen ? "open" : ""
+        }">
+
+                <h4>Charging History</h4>
+
+                ${historyHTML}
+
+            </div>
+
+        `;
+
+        grid.appendChild(card);
+
+    });
+
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+}
 
 // Display waiting queue
 function displayWaitingQueue(queue) {
@@ -444,6 +725,151 @@ document.getElementById("request-form").addEventListener(
     }
 );
 
+// =================================
+// ALL PORTS MODAL EVENT LISTENERS
+// =================================
+
+const allPortsButton = document.getElementById("all-ports-button");
+const allPortsModal = document.getElementById("all-ports-modal");
+const closeAllPortsButton = document.getElementById("close-all-ports");
+
+// Reset and close All Ports modal
+function closeAllPortsModal() {
+
+    allPortsModal.classList.remove("active");
+    document.body.classList.remove("modal-open");
+
+    // Reset expanded histories
+    expandedPortHistories.clear();
+
+    // Reset filter to All Ports
+    currentPortFilter = "All";
+
+    document.querySelectorAll(".port-filter").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.filter === "All"
+        );
+    });
+
+    displayAllPorts();
+}
+
+
+// Open All Ports modal
+if (allPortsButton && allPortsModal) {
+
+    allPortsButton.addEventListener("click", function() {
+
+        allPortsModal.classList.add("active");
+        document.body.classList.add("modal-open");
+
+        // Return popup to the top
+        allPortsModal.scrollTop = 0;
+
+        const modalContainer =
+            allPortsModal.querySelector(".modal-container");
+
+        if (modalContainer) {
+            modalContainer.scrollTop = 0;
+        }
+
+        displayAllPorts();
+
+    });
+
+}
+
+
+// Close using X button
+if (closeAllPortsButton && allPortsModal) {
+
+    closeAllPortsButton.addEventListener("click", closeAllPortsModal);
+
+}
+
+// Close when clicking outside
+if (allPortsModal) {
+
+    allPortsModal.addEventListener("click", function(event) {
+
+        if (event.target === allPortsModal) {
+            closeAllPortsModal();
+        }
+
+    });
+
+}
+
+// Close using Escape key
+document.addEventListener("keydown", function(event) {
+
+    if (
+        event.key === "Escape" &&
+        allPortsModal &&
+        allPortsModal.classList.contains("active")
+    ) {
+        closeAllPortsModal();
+    }
+
+});
+
+
+// =================================
+// PORT FILTER BUTTONS
+// =================================
+
+document.querySelectorAll(".port-filter").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        currentPortFilter = this.dataset.filter;
+
+        // Update active filter button
+        document.querySelectorAll(".port-filter").forEach(filter => {
+            filter.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+        displayAllPorts();
+
+    });
+
+});
+
+
+// =================================
+// VIEW PORT HISTORY
+// =================================
+
+const allPortsGrid = document.getElementById("all-ports-grid");
+
+if (allPortsGrid) {
+
+    allPortsGrid.addEventListener("click", function(event) {
+
+        const historyButton = event.target.closest(".history-button");
+
+        if (!historyButton) return;
+
+        const portId = Number(historyButton.dataset.portId);
+
+        if (expandedPortHistories.has(portId)) {
+
+            expandedPortHistories.delete(portId);
+
+        } else {
+
+            expandedPortHistories.add(portId);
+
+        }
+
+        displayAllPorts();
+
+    });
+
+}
 
 // Initial dashboard loading
 loadDashboardData();

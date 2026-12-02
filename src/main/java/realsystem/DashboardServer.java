@@ -495,6 +495,18 @@ public class DashboardServer {
             ORDER BY wq.queue_position
             """;
 
+        String portHistorySql = """
+            SELECT
+                session_id,
+                vehicle_id,
+                port_id,
+                session_status,
+                start_time,
+                end_time
+            FROM charging_sessions
+            ORDER BY start_time DESC
+            """;
+
         Connection connection = DatabaseConnection.getConnection();
 
         if (connection == null) {
@@ -546,7 +558,74 @@ public class DashboardServer {
 
             data.put("ports", ports);
 
-            // 3. Retrieve waiting queue information
+            // 3. Retrieve charging history for each port
+            Map<Integer, List<Map<String, Object>>> portHistories =
+                    new LinkedHashMap<>();
+
+            Map<Integer, Integer> portAssignmentCounts =
+                    new LinkedHashMap<>();
+
+            Map<Integer, java.util.Set<String>> portUniqueVehicles =
+                    new LinkedHashMap<>();
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(portHistorySql);
+                 ResultSet result = statement.executeQuery()) {
+
+                while (result.next()) {
+
+                    int portId = result.getInt("port_id");
+
+                    Map<String, Object> history = new LinkedHashMap<>();
+
+                    history.put("sessionId", result.getInt("session_id"));
+                    history.put("vehicleId", result.getString("vehicle_id"));
+                    history.put("sessionStatus", result.getString("session_status"));
+
+                    java.sql.Timestamp startTime =
+                            result.getTimestamp("start_time");
+
+                    java.sql.Timestamp endTime =
+                            result.getTimestamp("end_time");
+
+                    history.put("startTime",
+                            startTime != null ? startTime.toString() : null);
+
+                    history.put("endTime",
+                            endTime != null ? endTime.toString() : null);
+
+                    portHistories
+                            .computeIfAbsent(portId, k -> new ArrayList<>())
+                            .add(history);
+
+                    portAssignmentCounts.merge(portId, 1, Integer::sum);
+
+                    portUniqueVehicles
+                            .computeIfAbsent(portId, k -> new java.util.HashSet<>())
+                            .add(result.getString("vehicle_id"));
+                }
+            }
+
+            // 3.1 Attach history and statistics to each port
+            for (Map<String, Object> port : ports) {
+
+                int portId = (int) port.get("portId");
+
+                port.put("totalAssignments",
+                        portAssignmentCounts.getOrDefault(portId, 0));
+
+                port.put("uniqueVehicles",
+                        portUniqueVehicles.getOrDefault(
+                                portId, java.util.Collections.emptySet()
+                        ).size());
+
+                port.put("history",
+                        portHistories.getOrDefault(
+                                portId, new ArrayList<>()
+                        ));
+            }
+
+            // 4. Retrieve waiting queue information
             List<Map<String, Object>> waitingQueue = new ArrayList<>();
 
             try (PreparedStatement statement =

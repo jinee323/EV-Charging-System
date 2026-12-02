@@ -208,7 +208,7 @@
                         <p>Monitor all charging ports in real time.</p>
                     </div>
 
-                    <button class="filter-button">
+                    <button class="filter-button" id="all-ports-button">
                         <i data-lucide="sliders-horizontal"></i>
                         All Ports
                     </button>
@@ -344,6 +344,60 @@
 
 </div>
 
+<!-- ALL PORTS MODAL -->
+<div class="modal-overlay" id="all-ports-modal">
+
+    <div class="modal-container">
+
+        <div class="modal-header">
+            <div>
+                <h2>All Charging Ports</h2>
+                <p>View port information and charging history.</p>
+            </div>
+
+            <button class="modal-close" id="close-all-ports">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <!-- PORT SUMMARY -->
+        <div class="port-summary">
+
+            <div class="summary-card">
+                <span>Available</span>
+                <h3 id="modal-available-count">0</h3>
+            </div>
+
+            <div class="summary-card">
+                <span>Charging</span>
+                <h3 id="modal-charging-count">0</h3>
+            </div>
+
+            <div class="summary-card">
+                <span>Unavailable</span>
+                <h3 id="modal-unavailable-count">0</h3>
+            </div>
+
+        </div>
+
+        <!-- PORT FILTERS -->
+        <div class="port-filters">
+
+            <button class="port-filter active" data-filter="All">All Ports</button>
+            <button class="port-filter" data-filter="Available">Available</button>
+            <button class="port-filter" data-filter="Charging">Charging</button>
+            <button class="port-filter" data-filter="Unavailable">Unavailable</button>
+
+        </div>
+
+        <!-- PORT LIST -->
+        <div class="all-ports-grid" id="all-ports-grid">
+            <p>Loading charging ports...</p>
+        </div>
+
+    </div>
+
+</div>
 
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="script.js"></script>

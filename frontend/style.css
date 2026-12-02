@@ -415,21 +415,48 @@ body {
     margin-top: 6px;
 }
 
+
+/* ALL PORTS BUTTON */
+
 .filter-button {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 11px;
-    border: 1px solid var(--border);
-    background: white;
-    border-radius: 7px;
-    font-size: 10px;
-    color: #62738F;
+    justify-content: center;
+    gap: 9px;
+    padding: 10px 16px;
+    border: 1px solid #3478F6;
+    background: linear-gradient(135deg, #3478F6, #245FCC);
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.1px;
+    color: white;
     cursor: pointer;
+    box-shadow: 0 3px 8px rgba(52, 120, 246, 0.18);
+    transition: all 0.25s ease;
 }
 
 .filter-button i {
-    width: 14px;
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.2;
+}
+
+.filter-button:hover {
+    background: linear-gradient(135deg, #245FCC, #194FAF);
+    box-shadow: 0 5px 12px rgba(52, 120, 246, 0.25);
+    transform: translateY(-2px);
+}
+
+.filter-button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(52, 120, 246, 0.18);
+}
+
+.filter-button:focus-visible {
+    outline: 3px solid rgba(52, 120, 246, 0.25);
+    outline-offset: 3px;
 }
 
 /* CHARGING PORTS */
@@ -1238,4 +1265,359 @@ body {
     to {
         transform: rotate(360deg);
     }
+}
+
+
+/* =================================
+   ALL PORTS MODAL
+================================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 25px;
+    z-index: 10000;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 950px;
+    max-height: none;
+    overflow: visible;
+    border-radius: 16px;
+    padding: 26px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.modal-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1D2939;
+}
+
+.modal-header p {
+    font-size: 11px;
+    color: #8795A8;
+    margin-top: 5px;
+}
+
+.modal-close {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748B;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.modal-close:hover {
+    background: #F1F5F9;
+    color: #1D2939;
+}
+
+.modal-close i {
+    width: 18px;
+}
+
+/* PORT SUMMARY */
+
+.port-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.summary-card {
+    background: #F8FAFD;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.summary-card span {
+    font-size: 11px;
+    color: #8795A8;
+    font-weight: 600;
+}
+
+.summary-card h3 {
+    font-size: 25px;
+    margin-top: 7px;
+    color: #1D2939;
+}
+
+/* PORT FILTERS */
+
+.port-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.port-filter {
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    color: #64748B;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.port-filter:hover,
+.port-filter.active {
+    background: #EAF1FF;
+    border-color: #3478F6;
+    color: #3478F6;
+}
+
+/* ALL PORTS GRID */
+
+.all-ports-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.all-port-card {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 17px;
+    min-width: 0;
+    background: white;
+}
+
+.all-port-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.all-port-heading h3 {
+    font-size: 13px;
+    color: #344054;
+}
+
+.all-port-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.all-port-info span {
+    display: block;
+    font-size: 9px;
+    color: #8795A8;
+    margin-bottom: 5px;
+}
+
+.all-port-info strong {
+    display: block;
+    font-size: 11px;
+    color: #344054;
+    overflow-wrap: anywhere;
+}
+
+.all-port-progress {
+    margin: 15px 0;
+}
+
+.all-port-progress .progress-info {
+    margin-bottom: 8px;
+}
+
+.all-port-actions {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 13px;
+}
+
+.history-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: none;
+    color: #3478F6;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.history-button:hover {
+    color: #245FCC;
+    text-decoration: underline;
+}
+
+.history-button i {
+    width: 14px;
+}
+
+
+/* PORT HISTORY */
+
+.port-history {
+    display: none;
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+}
+
+.port-history.open {
+    display: block;
+}
+
+.port-history h4 {
+    font-size: 11px;
+    margin-bottom: 12px;
+    color: #344054;
+}
+
+.history-item {
+    padding: 11px;
+    background: #F8FAFD;
+    border-radius: 8px;
+    margin-bottom: 9px;
+}
+
+.history-item:last-child {
+    margin-bottom: 0;
+}
+
+.history-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.history-item-top strong {
+    font-size: 10px;
+    color: #344054;
+}
+
+.history-item p {
+    font-size: 9px;
+    color: #8795A8;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+.history-empty {
+    font-size: 10px;
+    color: #8795A8;
+    padding: 12px;
+    text-align: center;
+    background: #F8FAFD;
+    border-radius: 8px;
+}
+
+/* MODAL RESPONSIVE */
+
+@media (max-width: 650px) {
+    .modal-overlay {
+        padding: 12px;
+    }
+
+    .modal-container {
+        padding: 18px;
+    }
+
+    .all-ports-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .port-summary {
+        gap: 8px;
+    }
+
+    .summary-card {
+        padding: 11px;
+    }
+
+    .summary-card span {
+        font-size: 9px;
+    }
+
+    .summary-card h3 {
+        font-size: 21px;
+    }
+}
+
+@media (max-width: 380px) {
+    .port-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* PORT AND HISTORY STATUS COLOURS */
+
+/* Available and Completed - Green */
+.status.available,
+.status.completed {
+    background: #DCFCE7;
+    color: #16A34A;
+}
+
+/* Charging - Blue */
+.status.charging {
+    background: #DBEAFE;
+    color: #2563EB;
+}
+
+/* Waiting and Pending - Orange */
+.status.waiting,
+.status.pending {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
+/* Unavailable, Failed and Cancelled - Red */
+.status.unavailable,
+.status.failed,
+.status.cancelled {
+    background: #FEECEC;
+    color: #D14343;
+}
+
+/* Prevent background scrolling when All Ports modal is open */
+body.modal-open {
+    overflow: hidden;
 }
