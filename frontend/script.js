@@ -568,9 +568,17 @@ function displayActivities(activities) {
             activity.createdAt.replace(" ", "T") + "+08:00"
         );
 
+        const dateText = activityTime.toLocaleDateString("en-MY", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            timeZone: "Asia/Kuala_Lumpur"
+        });
+
         const timeText = activityTime.toLocaleTimeString("en-MY", {
             hour: "2-digit",
             minute: "2-digit",
+            hour12: true,
             timeZone: "Asia/Kuala_Lumpur"
         });
 
@@ -584,7 +592,7 @@ function displayActivities(activities) {
                 <p>${activity.vehicleId}</p>
             </div>
 
-            <span class="activity-time">${timeText}</span>
+            <span class="activity-time">${dateText} · ${timeText}</span>
         `;
 
         container.appendChild(item);
